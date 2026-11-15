@@ -67,7 +67,7 @@ uniform sampler2D _SphereAdd : source_color, hint_default_black; // "Sphere Text
 uniform vec4 _EmissionColor : source_color = vec4(0,0,0,1); // "Color"
 uniform float _EmissionMultiplier = 1.0;
 uniform sampler2D _EmissionMap : source_color, hint_default_white;
-// Not implemented:
+// Outline and UV animation:
 uniform float _OutlineWidthMode : hint_range(0,2,1) = 1;
 uniform sampler2D _OutlineWidthTexture : hint_default_white;
 // Which channel of _OutlineWidthTexture scales the width, picked with dot(). MToon 0.x reads R
