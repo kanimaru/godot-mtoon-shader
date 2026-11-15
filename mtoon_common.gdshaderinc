@@ -70,12 +70,18 @@ uniform sampler2D _EmissionMap : source_color, hint_default_white;
 // Not implemented:
 uniform float _OutlineWidthMode : hint_range(0,2,1) = 1;
 uniform sampler2D _OutlineWidthTexture : hint_default_white;
+// Which channel of _OutlineWidthTexture scales the width, picked with dot(). MToon 0.x reads R
+// (the default); VRMC_materials_mtoon 1.0 reads G from outlineWidthMultiplyTexture.
+uniform vec4 _OutlineWidthChannel = vec4(1.0, 0.0, 0.0, 0.0);
 uniform float _OutlineWidth : hint_range(0.01, 1.0) = 0.5;
 uniform float _OutlineScaledMaxDistance : hint_range(1,10) = 1;
 uniform float _OutlineColorMode : hint_range(0,1,1) = 0;
 uniform vec4 _OutlineColor : source_color = vec4(0,0,0,1);
 uniform float _OutlineLightingMix : hint_range(0,1) = 0;
 uniform sampler2D _UvAnimMaskTexture : hint_default_white;
+// Which channel of _UvAnimMaskTexture masks the UV animation, picked with dot(). MToon 0.x reads
+// R (the default); VRMC_materials_mtoon 1.0 reads B from uvAnimationMaskTexture.
+uniform vec4 _UvAnimMaskChannel = vec4(1.0, 0.0, 0.0, 0.0);
 uniform float _UvAnimScrollX = 0;
 uniform float _UvAnimRotation = 0;
 uniform float _UvAnimScrollY = 0;
@@ -97,7 +103,7 @@ void vertex() {
 	COLOR=COLOR;
 
 	if (isOutline == 1.0) {
-		float outlineTex = textureLod(_OutlineWidthTexture, UV, 0).r;
+		float outlineTex = dot(textureLod(_OutlineWidthTexture, UV, 0), _OutlineWidthChannel);
 		vec3 worldNormalLength = vec3(1.0/length(mat3(transpose(MODEL_MATRIX)) * NORMAL));
 		vec3 outlineOffset = 0.01 * _OutlineWidth * outlineTex * worldNormalLength * NORMAL;
 		vec3 conventional_outlined_vertex = (MODELVIEW_MATRIX * vec4(VERTEX + outlineOffset, 1.0)).xyz;
@@ -219,7 +225,7 @@ void fragment() {
 	// uv
 	mainUv = UV; //TRANSFORM_TEX(i.uv0, _MainTex);
 	// uv anim
-	float uvAnim = texture(_UvAnimMaskTexture, mainUv).r * TIME;
+	float uvAnim = dot(texture(_UvAnimMaskTexture, mainUv), _UvAnimMaskChannel) * TIME;
 	// translate uv in bottom-left origin coordinates.
 	mainUv += vec2(_UvAnimScrollX, -_UvAnimScrollY) * uvAnim;
 	// rotate uv counter-clockwise around (0.5, 0.5) in bottom-left origin coordinates.
