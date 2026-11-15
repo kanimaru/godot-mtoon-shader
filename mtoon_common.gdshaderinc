@@ -226,10 +226,15 @@ void fragment() {
 	mainUv = UV; //TRANSFORM_TEX(i.uv0, _MainTex);
 	// uv anim
 	float uvAnim = dot(texture(_UvAnimMaskTexture, mainUv), _UvAnimMaskChannel) * TIME;
-	// translate uv in bottom-left origin coordinates.
+	// The uniforms follow MToon 0.x (Unity, V up); Godot's UV has V down, so both Y and the
+	// rotation angle flip. Scroll Y > 0 moves the texture up on screen.
 	mainUv += vec2(_UvAnimScrollX, -_UvAnimScrollY) * uvAnim;
-	// rotate uv counter-clockwise around (0.5, 0.5) in bottom-left origin coordinates.
-	float rotateRad = _UvAnimRotation * PI_2 * uvAnim;
+	// _UvAnimRotation is in turns per second. The mat2 below (column-major) turns UV
+	// clockwise as seen in V-down space, so the angle is negated: positive values then turn
+	// UV counter-clockwise, as VRMC_materials_mtoon 1.0 specifies, and the texture turns
+	// clockwise on screen like in UniVRM (checked against the spec's
+	// "VRMC_materials_mtoon UV Animation Test" sample).
+	float rotateRad = -_UvAnimRotation * PI_2 * uvAnim;
 	const vec2 rotatePivot = vec2(0.5, 0.5);
 	mainUv = mat2(vec2(cos(rotateRad), sin(rotateRad)), vec2(-sin(rotateRad), cos(rotateRad))) * (mainUv - rotatePivot) + rotatePivot;
 
