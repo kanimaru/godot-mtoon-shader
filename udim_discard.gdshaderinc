@@ -7,7 +7,9 @@
 // tile has a toggle, _UDIMDiscardRow{row}_{col}; a face on a tile whose toggle is on is not
 // drawn. Tile 0,0 holds the normal UVs, so put the faces to hide on another tile, best on a
 // UV map of their own: Godot gives a vertex shader UV and UV2 only, so _UDIMDiscardUV picks
-// one of those two (glTF TEXCOORD_1, Blender's second UV map, arrives as UV2).
+// one of those two (glTF TEXCOORD_1, Blender's second UV map, arrives as UV2). A surface
+// without the chosen map reads (0, 0) there, which is tile 0,1: its toggle hides that whole
+// surface.
 //
 // Vertex mode collapses the face's vertices into one point, so nothing of it rasterises or
 // casts a shadow; a face must then lie wholly inside its tile, vertices included (put the
