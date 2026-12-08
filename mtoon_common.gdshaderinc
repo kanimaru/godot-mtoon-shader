@@ -94,11 +94,14 @@ const float PI_2 = 6.283185307180;
 const float EPS_COL = 0.00001;
 
 
+#include "./udim_discard.gdshaderinc"
+
 varying vec3 tspace0; // : TEXCOORD1;
 varying vec3 tspace1; // : TEXCOORD2;
 varying vec3 tspace2; // : TEXCOORD3;
 
 void vertex() {
+	udim_discard_uv = udim_discard_pick(UV, UV2);
 	UV=UV*_MainTex_ST.xy+_MainTex_ST.zw;
 	COLOR=COLOR;
 
@@ -139,6 +142,10 @@ void vertex() {
 	tspace0 = vec3(worldTangent.x, worldBitangent.x, worldNormal.x);
 	tspace1 = vec3(worldTangent.y, worldBitangent.y, worldNormal.y);
 	tspace2 = vec3(worldTangent.z, worldBitangent.z, worldNormal.z);
+
+	if (udim_discard_vertex(udim_discard_uv)) {
+		VERTEX = vec3(0.0);
+	}
 }
 
 vec3 UnpackScaleNormal(vec4 normalmap, float scale) {
@@ -215,6 +222,9 @@ varying vec2 mainUv;
 varying vec3 viewNormal;
 
 void fragment() {
+	if (udim_discard_pixel(udim_discard_uv)) {
+		discard;
+	}
 	bool _NORMALMAP = textureSize(_BumpMap, 0).x > 8;
 	bool MTOON_OUTLINE_COLOR_FIXED = _OutlineColorMode == 0.0;
 	bool MTOON_OUTLINE_COLOR_MIXED = _OutlineColorMode == 1.0;
